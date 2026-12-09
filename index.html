@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIBIPET PREMIER LEAGUE (BPL) - Player Auction Registration</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Oswald', 'sans-serif'],
+          },
+          colors: {
+            bpl: {
+              navy: '#0a192f',
+              dark: '#06101f',
+              emerald: '#10b981',
+              emeraldDark: '#059669',
+              gold: '#f59e0b',
+              goldLight: '#fbbf24',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    .stadium-hero {
+      background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.25) 0%, rgba(10, 25, 47, 0.96) 65%),
+                  linear-gradient(135deg, #06101f 0%, #0f294a 100%);
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+    .emerald-gradient {
+      background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-pass-area, #printable-pass-area * {
+        visibility: visible;
+      }
+      #printable-pass-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
+
+  <header class="stadium-hero text-white shadow-xl relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#10b981 1px, transparent 1px); background-size: 24px 24px;"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 relative z-10">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl gold-gradient flex items-center justify-center shadow-lg shadow-amber-500/30 shrink-0 border-2 border-amber-200/40">
+            <i class="fa-solid fa-gavel text-slate-950 text-2xl sm:text-3xl"></i>
+          </div>
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold tracking-wider uppercase mb-1">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Season 2026 Player Auction Pool Open
+            </div>
+            <h1 class="font-display text-2xl sm:text-4xl font-bold tracking-wide uppercase text-white leading-tight">
+              BIBIPET PREMIER LEAGUE <span class="text-amber-400">(BPL)</span>
+            </h1>
+            <p class="text-slate-300 text-xs sm:text-sm mt-0.5">Official Cricket Tournament Player Registration & Live Auction Pool</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 bg-white/5 backdrop-blur-md p-3 rounded-2xl border border-white/10">
+          <div class="text-center px-2">
+            <p class="text-[11px] uppercase tracking-wider text-slate-400">Entry Fee</p>
+            <p class="font-display text-lg sm:text-2xl font-bold text-amber-400">₹200</p>
+            <p class="text-[10px] text-emerald-300">Per Player</p>
+          </div>
+          <div class="text-center px-2 border-x border-white/10">
+            <p class="text-[11px] uppercase tracking-wider text-slate-400">Format</p>
+            <p class="font-display text-lg sm:text-2xl font-bold text-white">Live Auction</p>
+            <p class="text-[10px] text-slate-300">Player Draft</p>
+          </div>
+          <div class="text-center px-2">
+            <p class="text-[11px] uppercase tracking-wider text-slate-400">Auction Pool</p>
+            <p id="header-total-players" class="font-display text-lg sm:text-2xl font-bold text-emerald-400">0 Players</p>
+            <p id="sync-status-label" class="text-[10px] text-slate-300">Syncing Live...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bg-bpl-dark/90 backdrop-blur-md border-t border-white/10 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between sm:justify-start gap-1 sm:gap-3 py-2 overflow-x-auto no-scrollbar">
+          <button onclick="switchTab('register')" id="tab-btn-register" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Register for Auction</span>
+          </button>
+          <button onclick="switchTab('players')" id="tab-btn-players" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-slate-300 hover:bg-white/10 hover:text-white">
+            <i class="fa-solid fa-users"></i>
+            <span>Auction Pool Directory</span>
+            <span id="nav-player-badge" class="bg-white/15 text-white text-[11px] px-2 py-0.5 rounded-full">0</span>
+          </button>
+          <button onclick="switchTab('admin')" id="tab-btn-admin" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all text-amber-300 hover:bg-amber-500/10 ml-auto">
+            <i class="fa-solid fa-lock"></i>
+            <span>Organizer Admin</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- TAB 1: PLAYER REGISTRATION -->
+    <section id="view-register" class="tab-view space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div class="bg-slate-900 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-cricket-bat-ball text-emerald-400"></i>
+                BPL Auction Player Registration
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Submit your player profile to enter the official BPL 2026 Live Player Auction Pool.</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold">
+              Fee: ₹200
+            </span>
+          </div>
+
+          <form id="bpl-registration-form" class="p-6 space-y-5" novalidate>
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-3 flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 inline-flex items-center justify-center text-[11px]">1</span>
+                Personal Information
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1">Full Name <span class="text-rose-500">*</span></label>
+                  <input type="text" id="reg-name" required placeholder="e.g., Karthik Reddy"
+                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Age <span class="text-rose-500">*</span></label>
+                    <input type="number" id="reg-age" min="14" max="60" required placeholder="e.g., 23"
+                      class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Village / Ward <span class="text-rose-500">*</span></label>
+                    <input type="text" id="reg-village" required placeholder="e.g., Bibipet Main"
+                      class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm" />
+                  </div>
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-sm font-semibold text-slate-700 mb-1">Mobile Number (WhatsApp) <span class="text-rose-500">*</span></label>
+                  <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 text-sm font-semibold">+91</span>
+                    <input type="tel" id="reg-mobile" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="Enter 10-digit mobile number"
+                      class="w-full pl-12 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <hr class="border-slate-100" />
+
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-3 flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 inline-flex items-center justify-center text-[11px]">2</span>
+                Cricket Profile & Auction Kit Details
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1">Primary Playing Role <span class="text-rose-500">*</span></label>
+                  <select id="reg-role" required
+                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm">
+                    <option value="">-- Select Role --</option>
+                    <option value="Batsman">Batsman</option>
+                    <option value="Bowler">Bowler</option>
+                    <option value="All-Rounder">All-Rounder</option>
+                    <option value="Wicket-Keeper">Wicket-Keeper Batsman</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1">Batting & Bowling Style <span class="text-rose-500">*</span></label>
+                  <select id="reg-style" required
+                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm">
+                    <option value="Right-Hand Bat / Right-Arm Medium">Right-Hand Bat / Right-Arm Medium</option>
+                    <option value="Right-Hand Bat / Right-Arm Spin">Right-Hand Bat / Right-Arm Spin</option>
+                    <option value="Left-Hand Bat / Left-Arm Orthodox">Left-Hand Bat / Left-Arm Orthodox</option>
+                    <option value="Left-Hand Bat / Left-Arm Fast">Left-Hand Bat / Left-Arm Fast</option>
+                    <option value="Right-Hand Bat / Specialist">Right-Hand Bat / Specialist</option>
+                    <option value="Left-Hand Bat / Specialist">Left-Hand Bat / Specialist</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1">Auction Pool Category</label>
+                  <div class="w-full px-4 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 text-emerald-900 font-semibold text-sm flex items-center justify-between">
+                    <span>BPL 2026 Player Auction Pool</span>
+                    <i class="fa-solid fa-gavel text-emerald-600"></i>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Jersey Size <span class="text-rose-500">*</span></label>
+                    <select id="reg-jersey-size" required
+                      class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm">
+                      <option value="S">S (36)</option>
+                      <option value="M" selected>M (38)</option>
+                      <option value="L">L (40)</option>
+                      <option value="XL">XL (42)</option>
+                      <option value="XXL">XXL (44)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Jersey No. <span class="text-rose-500">*</span></label>
+                    <input type="number" id="reg-jersey-num" min="1" max="999" required placeholder="e.g., 7"
+                      class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <button type="submit"
+                class="w-full py-3.5 px-6 rounded-xl emerald-gradient hover:opacity-95 text-white font-bold text-base shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition transform active:scale-[0.99]">
+                <span>Proceed to ₹200 Entry Fee Payment</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="lg:col-span-4 space-y-5">
+          <div class="bg-bpl-navy text-white rounded-2xl p-6 shadow-md border border-slate-800 relative overflow-hidden">
+            <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-amber-500/10 blur-xl"></div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Tournament Entry Pass</span>
+              <i class="fa-solid fa-ticket text-amber-400 text-xl"></i>
+            </div>
+            <div class="flex items-baseline gap-2 mb-2">
+              <span class="font-display text-4xl font-bold text-white">₹200</span>
+              <span class="text-xs text-slate-300">/ One-Time Player Fee</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed mb-4">
+              Qualifies you for the official BPL 2026 Live Player Auction, custom tournament jersey, league matches, and player awards.
+            </p>
+            <ul class="space-y-2 text-xs text-slate-200 border-t border-white/10 pt-3">
+              <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-400"></i> Direct Entry into Live Player Auction</li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-400"></i> Instant Digital BPL Auction Pass</li>
+              <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-400"></i> UPI / QR Instant Verification</li>
+            </ul>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-slate-800 text-sm">Live Auction Pool Breakdown</h3>
+              <button onclick="switchTab('players')" class="text-xs font-semibold text-emerald-600 hover:underline">View Pool →</button>
+            </div>
+            <div id="role-summary-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PUBLIC AUCTION POOL DIRECTORY -->
+    <section id="view-players" class="tab-view hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="font-display text-2xl font-bold text-slate-900 uppercase">BPL 2026 Auction Pool Directory</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Live list of all registered athletes entering the Bibipet Premier League player auction.</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button onclick="syncFromGitHubCsv(true)" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <i class="fa-solid fa-arrows-rotate"></i> Refresh Pool
+            </button>
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+              <input type="text" id="filter-search" oninput="renderPlayersDirectory()" placeholder="Search name, village, ID..."
+                class="pl-9 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none w-full sm:w-52" />
+            </div>
+            <select id="filter-role" onchange="renderPlayersDirectory()"
+              class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+              <option value="ALL">All Playing Roles</option>
+              <option value="Batsman">Batsman</option>
+              <option value="Bowler">Bowler</option>
+              <option value="All-Rounder">All-Rounder</option>
+              <option value="Wicket-Keeper">Wicket-Keeper</option>
+            </select>
+            <select id="filter-status" onchange="renderPlayersDirectory()"
+              class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+              <option value="ALL">All Fee Statuses</option>
+              <option value="VERIFIED">Verified (₹200)</option>
+              <option value="PENDING">Pending Verification</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-slate-200 text-xs uppercase tracking-wider">
+                <th class="py-3.5 px-4">Auction ID</th>
+                <th class="py-3.5 px-4">Player Details</th>
+                <th class="py-3.5 px-4">Role & Playing Style</th>
+                <th class="py-3.5 px-4">Pool Status</th>
+                <th class="py-3.5 px-4">Jersey</th>
+                <th class="py-3.5 px-4">Fee Status</th>
+                <th class="py-3.5 px-4 text-right">Pass</th>
+              </tr>
+            </thead>
+            <tbody id="players-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ORGANIZER / ADMIN DASHBOARD -->
+    <section id="view-admin" class="tab-view hidden space-y-6">
+      <div id="admin-login-gate" class="max-w-md mx-auto bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-8 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4 text-2xl">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h2 class="font-display text-2xl font-bold text-slate-900 uppercase">BPL Committee Login</h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1 mb-5">Enter Organizer PIN to verify ₹200 UPI payments, manage the auction pool, and export or import CSV.</p>
+
+        <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+          <input type="password" id="admin-pin-input" maxlength="8" placeholder="Enter Organizer PIN" required
+            class="w-full text-center tracking-[0.4em] font-mono text-lg px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none" />
+          <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+            Unlock Organizer Dashboard
+          </button>
+        </form>
+      </div>
+
+      <div id="admin-dashboard-content" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 text-white p-5 rounded-2xl shadow-md">
+          <div>
+            <span class="text-xs uppercase tracking-wider text-amber-400 font-bold">Committee Control Panel</span>
+            <h2 class="font-display text-2xl font-bold uppercase">BPL Auction Pool Management</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="exportPlayersCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-2 transition">
+              <i class="fa-solid fa-file-excel"></i> Download CSV Backup
+            </button>
+            <label class="px-3.5 py-2.5 rounded-xl bg-blue-500/20 hover:bg-blue-500/30 border border-blue-400/30 text-blue-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition">
+              <i class="fa-solid fa-file-import"></i> Import CSV
+              <input type="file" accept=".csv" onchange="importPlayersFromCsvFile(event)" class="hidden" />
+            </label>
+            <button onclick="syncFromGitHubCsv(true)" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-semibold transition">
+              <i class="fa-solid fa-cloud-arrow-down mr-1"></i> Pull Live Sheet
+            </button>
+            <button onclick="logoutAdmin()" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition">
+              <i class="fa-solid fa-right-from-bracket"></i> Lock
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 uppercase">Auction Pool Size</p>
+            <p id="admin-stat-total" class="font-display text-3xl font-bold text-slate-900 mt-1">0</p>
+            <p class="text-xs text-emerald-600 mt-1">Registered Players</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 uppercase">Total Fee Collection</p>
+            <p id="admin-stat-revenue" class="font-display text-3xl font-bold text-emerald-600 mt-1">₹0</p>
+            <p class="text-xs text-slate-500 mt-1">@ ₹200 per player</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 uppercase">Verified UTRs</p>
+            <p id="admin-stat-verified" class="font-display text-3xl font-bold text-blue-600 mt-1">0</p>
+            <p class="text-xs text-slate-500 mt-1">Auction Eligible</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 uppercase">Pending Approval</p>
+            <p id="admin-stat-pending" class="font-display text-3xl font-bold text-amber-500 mt-1">0</p>
+            <p class="text-xs text-slate-500 mt-1">Check UPI UTR</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-qrcode text-emerald-600"></i>
+                Organizer Payment Scanner & UPI Settings
+              </h3>
+              <p class="text-xs text-slate-500">Upload your PhonePe / GPay / Paytm QR code scanner image and update the receiver UPI ID shown to players during ₹200 registration.</p>
+            </div>
+            <span id="scanner-mode-badge" class="self-start sm:self-center px-3 py-1 rounded-full bg-slate-200 text-slate-700 text-xs font-bold">
+              Default QR Active
+            </span>
+          </div>
+
+          <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-4 flex flex-col items-center justify-center p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-center">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Live Player Modal Preview</p>
+              <div class="w-44 h-44 bg-white rounded-2xl p-2.5 shadow-sm border border-slate-200 flex items-center justify-center overflow-hidden">
+                <img id="admin-qr-preview-img" src="" alt="Custom Payment Scanner" class="hidden w-full h-full object-contain rounded-xl" />
+                <canvas id="admin-qr-preview-canvas" width="160" height="160" class="w-full h-full object-contain"></canvas>
+              </div>
+              <p id="admin-preview-payee" class="text-xs font-bold text-slate-800 mt-2">BPL Organizing Committee</p>
+              <code id="admin-preview-upi" class="text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded mt-1">bibipetbpl@upi</code>
+            </div>
+
+            <form onsubmit="savePaymentScannerSettings(event)" class="lg:col-span-8 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Payee / Receiver Name</label>
+                  <input type="text" id="admin-payee-input" required placeholder="e.g., BPL Organizing Committee"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Official UPI ID</label>
+                  <input type="text" id="admin-upi-input" required placeholder="e.g., bibipetbpl@ybl"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Upload Custom UPI QR Scanner Image</label>
+                <input type="file" id="admin-qr-file-input" accept="image/*" onchange="handleQrImageUpload(event)"
+                  class="block w-full text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white hover:file:bg-slate-800 border border-slate-300 rounded-xl p-1 bg-white cursor-pointer" />
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <button type="submit" class="px-5 py-2.5 rounded-xl emerald-gradient text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-600/20 hover:opacity-95 transition flex items-center gap-2">
+                  <i class="fa-solid fa-floppy-disk"></i> Save Scanner & UPI Settings
+                </button>
+                <button type="button" onclick="resetPaymentScannerSettings()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 font-semibold text-xs sm:text-sm transition flex items-center gap-2">
+                  <i class="fa-solid fa-rotate-left"></i> Revert to Default QR Scanner
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="font-bold text-slate-800">Payment Verification & Auction Pool Roster</h3>
+            <span class="text-xs text-slate-500">Syncs with Google Sheet</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 text-xs uppercase">
+                  <th class="py-3 px-4">ID & Player</th>
+                  <th class="py-3 px-4">Mobile</th>
+                  <th class="py-3 px-4">UPI UTR Ref</th>
+                  <th class="py-3 px-4">Auction Status & Role</th>
+                  <th class="py-3 px-4">Payment Status</th>
+                  <th class="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL 1: ₹200 UPI PAYMENT -->
+  <div id="payment-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="bg-bpl-navy text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">Step 2 of 2 • Entry Fee</span>
+          <h3 class="font-display text-xl font-bold">Pay ₹200 Tournament Fee</h3>
+        </div>
+        <button onclick="closePaymentModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 flex items-center justify-between text-xs">
+          <div>
+            <p class="font-bold text-slate-800 text-sm" id="pay-summary-name">Player Name</p>
+            <p class="text-slate-500" id="pay-summary-meta">Role • BPL 2026 Auction Pool</p>
+          </div>
+          <div class="text-right">
+            <span class="font-display text-xl font-bold text-emerald-600">₹200.00</span>
+            <p class="text-[10px] text-slate-400">Non-Refundable</p>
+          </div>
+        </div>
+
+        <div class="text-center bg-gradient-to-b from-emerald-50/60 to-white p-4 rounded-2xl border border-emerald-200/80">
+          <p class="text-xs font-semibold text-slate-700">Scan with PhonePe, GPay, Paytm or BHIM UPI</p>
+          <p id="modal-payee-name" class="text-xs font-bold text-emerald-800 mt-0.5 mb-2">Payee: BPL Organizing Committee</p>
+          <div class="inline-flex items-center justify-center p-3 bg-white rounded-2xl shadow-sm border border-slate-200 w-48 h-48 overflow-hidden">
+            <img id="custom-upi-qr-img" src="" alt="Official BPL Payment Scanner" class="hidden w-full h-full object-contain rounded-xl" />
+            <canvas id="upi-qr-canvas" width="160" height="160" class="mx-auto"></canvas>
+          </div>
+          <div class="mt-3 flex items-center justify-center gap-2">
+            <code id="bpl-upi-id" class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-xs font-mono font-bold text-slate-800">bibipetbpl@upi</code>
+            <button type="button" onclick="copyUpiId()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+              <i class="fa-regular fa-copy"></i> Copy
+            </button>
+          </div>
+        </div>
+
+        <form id="upi-confirm-form" onsubmit="completeRegistrationWithPayment(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+              Enter 12-Digit UPI Transaction / UTR Number <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="pay-utr-input" maxlength="12" minlength="12" pattern="[0-9]{12}" required
+              placeholder="e.g., 632849102845"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+            <div class="flex items-center justify-between mt-1">
+              <span class="text-[11px] text-slate-500">Found in your UPI app payment receipt</span>
+              <button type="button" onclick="fillDemoUtr()" class="text-[11px] font-semibold text-emerald-600 hover:underline">
+                Auto-fill Sample UTR
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="confirm-payment-btn" class="w-full py-3.5 rounded-xl emerald-gradient text-white font-bold text-sm shadow-lg shadow-emerald-600/20 hover:opacity-95 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-circle-check"></i> Confirm ₹200 Payment & Generate Pass
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: DIGITAL PLAYER PASS -->
+  <div id="pass-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="max-w-md w-full my-auto space-y-3">
+      <div id="printable-pass-area" class="bg-bpl-navy text-white rounded-3xl overflow-hidden shadow-2xl border-2 border-amber-400/50">
+        <div class="gold-gradient text-slate-950 px-6 py-4 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-gavel text-xl"></i>
+            <div>
+              <h4 class="font-display font-bold text-lg leading-none uppercase">BIBIPET PREMIER LEAGUE</h4>
+              <p class="text-[10px] font-bold uppercase tracking-widest opacity-80">Official Auction Entry Pass • 2026</p>
+            </div>
+          </div>
+          <span id="pass-badge-status" class="px-2.5 py-1 rounded-full bg-slate-950 text-amber-400 text-[10px] font-bold uppercase">
+            PAID ₹200
+          </span>
+        </div>
+
+        <div class="p-6 space-y-4 relative">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-slate-400">Auction Registration ID</p>
+              <p id="pass-reg-id" class="font-mono text-lg font-bold text-emerald-400">BPL-2026-101</p>
+              <h3 id="pass-player-name" class="font-display text-2xl font-bold text-white uppercase mt-1">Player Name</h3>
+              <p id="pass-player-village" class="text-xs text-slate-300">Village • Age</p>
+            </div>
+            <div class="w-16 h-16 rounded-2xl bg-white/10 border border-white/15 flex flex-col items-center justify-center shrink-0">
+              <span class="text-[10px] text-slate-400 uppercase">Jersey</span>
+              <span id="pass-jersey-num" class="font-display text-2xl font-bold text-amber-400">#07</span>
+              <span id="pass-jersey-size" class="text-[10px] text-slate-300">Size L</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 bg-white/5 rounded-2xl p-3.5 border border-white/10 text-xs">
+            <div>
+              <p class="text-slate-400 text-[10px] uppercase">Auction Category</p>
+              <p id="pass-auction-pool" class="font-bold text-amber-300 mt-0.5">BPL 2026 Auction Pool</p>
+            </div>
+            <div>
+              <p class="text-slate-400 text-[10px] uppercase">Playing Role</p>
+              <p id="pass-role" class="font-bold text-white mt-0.5">All-Rounder</p>
+            </div>
+            <div class="col-span-2">
+              <p class="text-slate-400 text-[10px] uppercase">Base Playing Style</p>
+              <p id="pass-style" class="font-semibold text-slate-200 mt-0.5">Right-Hand Bat / Right-Arm Medium</p>
+            </div>
+            <div>
+              <p class="text-slate-400 text-[10px] uppercase">UPI UTR Ref</p>
+              <p id="pass-utr" class="font-mono text-slate-200 mt-0.5">632849102845</p>
+            </div>
+            <div>
+              <p class="text-slate-400 text-[10px] uppercase">Payment Status</p>
+              <p id="pass-verify-text" class="font-semibold text-emerald-400 mt-0.5">Pending Check</p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-white/10 text-[11px] text-slate-400">
+            <span>Venue: Bibipet Cricket Ground</span>
+            <span>Entry Fee: ₹200</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-2.5">
+        <button onclick="window.print()" class="flex-1 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition">
+          <i class="fa-solid fa-print"></i> Print / Save PDF Pass
+        </button>
+        <button onclick="closePassModal()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm transition">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-bpl-dark text-slate-400 border-t border-slate-800 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-trophy text-amber-400"></i>
+        <span class="font-semibold text-slate-200">BIBIPET PREMIER LEAGUE (BPL) Organizing Committee</span>
+      </div>
+      <p>Entry Fee: ₹200 / Player • Live Player Auction • Bibipet Cricket Ground</p>
+    </div>
+  </footer>
+
+  <script>
+    const ENTRY_FEE = 200;
+    const ADMIN_PIN = "1761";
+    const STORAGE_KEY = "bpl_2026_auction_players_v2";
+    const PAYMENT_SETTINGS_KEY = "bpl_2026_payment_scanner_v1";
+
+    const GITHUB_CSV_CONFIG = {
+      csvFileUrl: "./bpl_registrations.csv",
+      syncEndpointUrl: "https://script.google.com/macros/s/AKfycbwMHLJn0b4hHrC_L76VSgWtXiedGEFSKPW8sxif8spFAN2EylBuO5ZW0_CZxuopJpv2/exec"
+    };
+
+    const DEFAULT_PAYMENT_SETTINGS = {
+      upiId: "bibipetbpl@upi",
+      payeeName: "BPL Organizing Committee",
+      customQrDataUrl: ""
+    };
+
+    const CSV_HEADERS = [
+      "Auction_ID", "Full_Name", "Age", "Mobile", "Village", "Role",
+      "Playing_Style", "Auction_Status", "Jersey_Size", "Jersey_No",
+      "Fee_INR", "UPI_UTR", "Payment_Verified", "Registered_Date"
+    ];
+
+    let players = [];
+    let paymentSettings = { ...DEFAULT_PAYMENT_SETTINGS };
+    let pendingRegistrationDraft = null;
+    let isAdminUnlocked = false;
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      loadPlayersFromLocalCache();
+      loadPaymentSettings();
+      refreshAllViews();
+      drawSimulatedQrCode("upi-qr-canvas");
+      drawSimulatedQrCode("admin-qr-preview-canvas");
+      applyPaymentSettingsToUI();
+      await syncFromGitHubCsv(false);
+    });
+
+    function parseCsvLine(line) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === "," && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function parsePlayersCsv(csvText) {
+      const lines = csvText
+        .replace(/^\uFEFF/, "")
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      if (lines.length <= 1) return [];
+
+      const headerCols = parseCsvLine(lines[0]).map(h => h.toLowerCase());
+      const colIndex = (name, fallbackIdx) => {
+        const idx = headerCols.indexOf(name.toLowerCase());
+        return idx !== -1 ? idx : fallbackIdx;
+      };
+
+      const idxId = colIndex("Auction_ID", 0);
+      const idxName = colIndex("Full_Name", 1);
+      const idxAge = colIndex("Age", 2);
+      const idxMobile = colIndex("Mobile", 3);
+      const idxVillage = colIndex("Village", 4);
+      const idxRole = colIndex("Role", 5);
+      const idxStyle = colIndex("Playing_Style", 6);
+      const idxJerseySize = colIndex("Jersey_Size", 8);
+      const idxJerseyNum = colIndex("Jersey_No", 9);
+      const idxUtr = colIndex("UPI_UTR", 11);
+      const idxVerified = colIndex("Payment_Verified", 12);
+      const idxCreated = colIndex("Registered_Date", 13);
+
+      const parsed = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseCsvLine(lines[i]);
+        if (cols.length < 6) continue;
+
+        const cleanMobile = (cols[idxMobile] || "").replace(/^'+/, "").replace(/\D/g, "").slice(-10);
+        const cleanUtr = (cols[idxUtr] || "").replace(/^'+/, "").trim();
+        const verifiedRaw = (cols[idxVerified] || "").toUpperCase();
+
+        if (!cols[idxName] || !cleanMobile) continue;
+
+        parsed.push({
+          id: cols[idxId] || `BPL-2026-${100 + i}`,
+          name: cols[idxName],
+          age: parseInt(cols[idxAge], 10) || 22,
+          mobile: cleanMobile,
+          village: cols[idxVillage] || "Bibipet",
+          role: cols[idxRole] || "All-Rounder",
+          style: cols[idxStyle] || "Right-Hand Bat / Right-Arm Medium",
+          jerseySize: cols[idxJerseySize] || "L",
+          jerseyNum: (cols[idxJerseyNum] || "0").toString(),
+          utr: cleanUtr,
+          verified: verifiedRaw === "VERIFIED" || verifiedRaw === "TRUE" || verifiedRaw === "YES",
+          createdAt: cols[idxCreated] || new Date().toISOString().split("T")[0]
+        });
+      }
+      return parsed;
+    }
+
+    function escapeCsvField(val) {
+      const str = (val === null || val === undefined) ? "" : String(val);
+      if (/[",\r\n]/.test(str)) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    }
+
+    function buildPlayersCsvString(playerList) {
+      const rows = playerList.map(p => [
+        escapeCsvField(p.id),
+        escapeCsvField(p.name),
+        escapeCsvField(p.age),
+        escapeCsvField(p.mobile),
+        escapeCsvField(p.village),
+        escapeCsvField(p.role),
+        escapeCsvField(p.style),
+        "AUCTION_POOL",
+        escapeCsvField(p.jerseySize),
+        escapeCsvField(p.jerseyNum),
+        ENTRY_FEE,
+        escapeCsvField(`'${p.utr}`),
+        p.verified ? "VERIFIED" : "PENDING",
+        escapeCsvField(p.createdAt)
+      ].join(","));
+      return [CSV_HEADERS.join(","), ...rows].join("\n");
+    }
+
+    function mapSheetPlayerToUi(rowObj, fallbackIdx) {
+      const cleanMobile = String(rowObj.Mobile || "").replace(/^'+/, "").replace(/\D/g, "").slice(-10);
+      const cleanUtr = String(rowObj.UPI_UTR || "").replace(/^'+/, "").trim();
+      const verifiedRaw = String(rowObj.Payment_Verified || "").toUpperCase();
+      return {
+        id: rowObj.Auction_ID || `BPL-2026-${100 + fallbackIdx}`,
+        name: rowObj.Full_Name || "",
+        age: parseInt(rowObj.Age, 10) || 22,
+        mobile: cleanMobile,
+        village: rowObj.Village || "Bibipet",
+        role: rowObj.Role || "All-Rounder",
+        style: rowObj.Playing_Style || "Right-Hand Bat / Right-Arm Medium",
+        jerseySize: rowObj.Jersey_Size || "L",
+        jerseyNum: String(rowObj.Jersey_No || "0"),
+        utr: cleanUtr,
+        verified: verifiedRaw === "VERIFIED" || verifiedRaw === "TRUE" || verifiedRaw === "YES",
+        createdAt: rowObj.Registered_Date || new Date().toISOString().split("T")[0]
+      };
+    }
+
+    async function syncFromGitHubCsv(showNotification = false) {
+      const statusLabel = document.getElementById("sync-status-label");
+      try {
+        if (statusLabel) statusLabel.textContent = "Syncing Live...";
+
+        if (GITHUB_CSV_CONFIG.syncEndpointUrl) {
+          const res = await fetch(`${GITHUB_CSV_CONFIG.syncEndpointUrl}?t=${Date.now()}`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const livePlayers = (data.players || [])
+            .map((r, i) => mapSheetPlayerToUi(r, i + 1))
+            .filter(p => p.name && p.mobile);
+
+          players = livePlayers.reverse();
+          savePlayersToLocalCache();
+          refreshAllViews();
+          if (statusLabel) statusLabel.textContent = "Live Sheet Sync";
+          if (showNotification) showToast(`Synced ${players.length} live players!`, "success");
+          return;
+        }
+
+        const response = await fetch(`${GITHUB_CSV_CONFIG.csvFileUrl}?t=${Date.now()}`, { cache: "no-store" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const csvText = await response.text();
+        const remotePlayers = parsePlayersCsv(csvText);
+        const remoteMap = new Map(remotePlayers.map(p => [p.mobile, p]));
+        const localOnly = players.filter(p => !remoteMap.has(p.mobile));
+        players = [...localOnly, ...remotePlayers];
+        savePlayersToLocalCache();
+        refreshAllViews();
+        if (statusLabel) statusLabel.textContent = "Static CSV";
+        if (showNotification) showToast(`Synced ${remotePlayers.length} players from CSV!`, "success");
+      } catch (err) {
+        console.warn("Sync error:", err.message);
+        if (statusLabel) statusLabel.textContent = "Offline Cache";
+        if (showNotification) showToast("Could not reach live sync. Showing cached pool.", "info");
+      }
+    }
+
+    async function pushChangeToBackend(action, payload) {
+      if (!GITHUB_CSV_CONFIG.syncEndpointUrl) return false;
+      try {
+        const res = await fetch(GITHUB_CSV_CONFIG.syncEndpointUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action, payload })
+        });
+        return res.ok;
+      } catch (e) {
+        console.error("Backend sync error:", e);
+        return false;
+      }
+    }
+
+    function loadPlayersFromLocalCache() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        players = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        console.error("Storage error:", e);
+        players = [];
+      }
+    }
+
+    function savePlayersToLocalCache() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(players));
+      } catch (e) {
+        console.error("Save error:", e);
+      }
+    }
+
+    function importPlayersFromCsvFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function (e) {
+        const imported = parsePlayersCsv(e.target.result);
+        if (imported.length === 0) {
+          showToast("No valid player rows found in selected CSV.", "error");
+          return;
+        }
+        players = imported;
+        savePlayersToLocalCache();
+        refreshAllViews();
+        await pushChangeToBackend("replace_all", { count: players.length });
+        showToast(`Loaded ${players.length} players from CSV!`, "success");
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function loadPaymentSettings() {
+      try {
+        const raw = localStorage.getItem(PAYMENT_SETTINGS_KEY);
+        paymentSettings = raw ? { ...DEFAULT_PAYMENT_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_PAYMENT_SETTINGS };
+      } catch (e) {
+        paymentSettings = { ...DEFAULT_PAYMENT_SETTINGS };
+      }
+    }
+
+    function savePaymentSettingsToStorage() {
+      try {
+        localStorage.setItem(PAYMENT_SETTINGS_KEY, JSON.stringify(paymentSettings));
+      } catch (e) {
+        showToast("Storage limit reached. Try a smaller QR image file.", "error");
+      }
+    }
+
+    function applyPaymentSettingsToUI() {
+      const modalUpiEl = document.getElementById("bpl-upi-id");
+      const modalPayeeEl = document.getElementById("modal-payee-name");
+      const modalImgEl = document.getElementById("custom-upi-qr-img");
+      const modalCanvasEl = document.getElementById("upi-qr-canvas");
+
+      if (modalUpiEl) modalUpiEl.textContent = paymentSettings.upiId || DEFAULT_PAYMENT_SETTINGS.upiId;
+      if (modalPayeeEl) modalPayeeEl.textContent = `Payee: ${paymentSettings.payeeName || DEFAULT_PAYMENT_SETTINGS.payeeName}`;
+
+      if (paymentSettings.customQrDataUrl) {
+        if (modalImgEl) {
+          modalImgEl.src = paymentSettings.customQrDataUrl;
+          modalImgEl.classList.remove("hidden");
+        }
+        if (modalCanvasEl) modalCanvasEl.classList.add("hidden");
+      } else {
+        if (modalImgEl) {
+          modalImgEl.src = "";
+          modalImgEl.classList.add("hidden");
+        }
+        if (modalCanvasEl) {
+          modalCanvasEl.classList.remove("hidden");
+          drawSimulatedQrCode("upi-qr-canvas");
+        }
+      }
+
+      const adminUpiInput = document.getElementById("admin-upi-input");
+      const adminPayeeInput = document.getElementById("admin-payee-input");
+      const adminPreviewImg = document.getElementById("admin-qr-preview-img");
+      const adminPreviewCanvas = document.getElementById("admin-qr-preview-canvas");
+      const adminPreviewPayee = document.getElementById("admin-preview-payee");
+      const adminPreviewUpi = document.getElementById("admin-preview-upi");
+      const scannerBadge = document.getElementById("scanner-mode-badge");
+
+      if (adminUpiInput) adminUpiInput.value = paymentSettings.upiId;
+      if (adminPayeeInput) adminPayeeInput.value = paymentSettings.payeeName;
+      if (adminPreviewPayee) adminPreviewPayee.textContent = paymentSettings.payeeName;
+      if (adminPreviewUpi) adminPreviewUpi.textContent = paymentSettings.upiId;
+
+      if (paymentSettings.customQrDataUrl) {
+        if (adminPreviewImg) {
+          adminPreviewImg.src = paymentSettings.customQrDataUrl;
+          adminPreviewImg.classList.remove("hidden");
+        }
+        if (adminPreviewCanvas) adminPreviewCanvas.classList.add("hidden");
+        if (scannerBadge) {
+          scannerBadge.textContent = "Custom Scanner Active";
+          scannerBadge.className = "self-start sm:self-center px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold";
+        }
+      } else {
+        if (adminPreviewImg) {
+          adminPreviewImg.src = "";
+          adminPreviewImg.classList.add("hidden");
+        }
+        if (adminPreviewCanvas) {
+          adminPreviewCanvas.classList.remove("hidden");
+          drawSimulatedQrCode("admin-qr-preview-canvas");
+        }
+        if (scannerBadge) {
+          scannerBadge.textContent = "Default QR Active";
+          scannerBadge.className = "self-start sm:self-center px-3 py-1 rounded-full bg-slate-200 text-slate-700 text-xs font-bold";
+        }
+      }
+    }
+
+    function handleQrImageUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        showToast("Please select a valid image file (PNG, JPG, WEBP).", "error");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (loadEvent) {
+        const img = new Image();
+        img.onload = function () {
+          const maxDim = 420;
+          let targetW = img.width;
+          let targetH = img.height;
+          if (targetW > maxDim || targetH > maxDim) {
+            if (targetW > targetH) {
+              targetH = Math.round((targetH * maxDim) / targetW);
+              targetW = maxDim;
+            } else {
+              targetW = Math.round((targetW * maxDim) / targetH);
+              targetH = maxDim;
+            }
+          }
+          const offscreen = document.createElement("canvas");
+          offscreen.width = targetW;
+          offscreen.height = targetH;
+          const ctx = offscreen.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, targetW, targetH);
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+
+          paymentSettings.customQrDataUrl = offscreen.toDataURL("image/jpeg", 0.85);
+          savePaymentSettingsToStorage();
+          applyPaymentSettingsToUI();
+          showToast("Custom payment scanner uploaded & updated!", "success");
+        };
+        img.src = loadEvent.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function savePaymentScannerSettings(e) {
+      e.preventDefault();
+      const upiId = document.getElementById("admin-upi-input").value.trim();
+      const payeeName = document.getElementById("admin-payee-input").value.trim();
+      if (!upiId || !payeeName) {
+        showToast("Please enter both Payee Name and UPI ID.", "error");
+        return;
+      }
+      paymentSettings.upiId = upiId;
+      paymentSettings.payeeName = payeeName;
+      savePaymentSettingsToStorage();
+      applyPaymentSettingsToUI();
+      showToast("Payment scanner & UPI details saved!", "success");
+    }
+
+    function resetPaymentScannerSettings() {
+      paymentSettings = { ...DEFAULT_PAYMENT_SETTINGS };
+      const fileInput = document.getElementById("admin-qr-file-input");
+      if (fileInput) fileInput.value = "";
+      savePaymentSettingsToStorage();
+      applyPaymentSettingsToUI();
+      showToast("Reverted to default BPL QR scanner & UPI ID.", "info");
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-view").forEach(el => el.classList.add("hidden"));
+      document.getElementById(`view-${tabName}`).classList.remove("hidden");
+
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.classList.remove("bg-emerald-500", "text-slate-950", "shadow-md", "shadow-emerald-500/20");
+        if (btn.id === "tab-btn-admin") {
+          btn.classList.add("text-amber-300");
+        } else {
+          btn.classList.add("text-slate-300");
+        }
+      });
+
+      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+      activeBtn.classList.remove("text-slate-300", "text-amber-300");
+      activeBtn.classList.add("bg-emerald-500", "text-slate-950", "shadow-md", "shadow-emerald-500/20");
+
+      refreshAllViews();
+    }
+
+    function refreshAllViews() {
+      const total = players.length;
+      document.getElementById("header-total-players").textContent = `${total} ${total === 1 ? "Player" : "Players"}`;
+      document.getElementById("nav-player-badge").textContent = total;
+      renderRoleSummaryList();
+      renderPlayersDirectory();
+      if (isAdminUnlocked) {
+        renderAdminDashboard();
+      }
+    }
+
+    function renderRoleSummaryList() {
+      const container = document.getElementById("role-summary-list");
+      const roles = [
+        { label: "Batsmen", key: "Batsman", icon: "fa-baseball-bat-ball", color: "bg-blue-500" },
+        { label: "Bowlers", key: "Bowler", icon: "fa-bowling-ball", color: "bg-emerald-500" },
+        { label: "All-Rounders", key: "All-Rounder", icon: "fa-star", color: "bg-amber-500" },
+        { label: "Wicket-Keepers", key: "Wicket-Keeper", icon: "fa-hands", color: "bg-purple-500" }
+      ];
+
+      const total = Math.max(1, players.length);
+      container.innerHTML = roles.map(r => {
+        const count = players.filter(p => p.role === r.key).length;
+        const pct = Math.min(100, Math.round((count / total) * 100));
+        return `
+          <div onclick="filterByRoleQuick('${r.key}')" class="cursor-pointer group p-2.5 rounded-xl border border-slate-100 hover:border-emerald-300 hover:bg-emerald-50/40 transition">
+            <div class="flex items-center justify-between text-xs font-semibold mb-1">
+              <span class="text-slate-800 group-hover:text-emerald-700 flex items-center gap-2">
+                <i class="fa-solid ${r.icon} text-slate-400 group-hover:text-emerald-600"></i> ${r.label}
+              </span>
+              <span class="text-slate-600 font-mono font-bold">${count}</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${r.color} rounded-full transition-all" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function filterByRoleQuick(roleKey) {
+      document.getElementById("filter-role").value = roleKey;
+      switchTab("players");
+    }
+
+    document.getElementById("bpl-registration-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById("reg-name").value.trim();
+      const age = parseInt(document.getElementById("reg-age").value, 10);
+      const village = document.getElementById("reg-village").value.trim();
+      const mobile = document.getElementById("reg-mobile").value.trim();
+      const role = document.getElementById("reg-role").value;
+      const style = document.getElementById("reg-style").value;
+      const jerseySize = document.getElementById("reg-jersey-size").value;
+      const jerseyNum = parseInt(document.getElementById("reg-jersey-num").value, 10);
+
+      if (!name || !age || age < 14 || age > 60) {
+        showToast("Please enter a valid player name and age (14-60).", "error");
+        return;
+      }
+      if (!/^[6-9]\d{9}$/.test(mobile)) {
+        showToast("Please enter a valid 10-digit Indian mobile number.", "error");
+        return;
+      }
+      if (!role || !village || !jerseyNum || jerseyNum < 1 || jerseyNum > 999) {
+        showToast("Please complete all fields and enter a valid Jersey No. (1-999).", "error");
+        return;
+      }
+      if (players.some(p => p.mobile === mobile)) {
+        showToast("This mobile number is already registered in the BPL 2026 Auction Pool!", "error");
+        return;
+      }
+
+      pendingRegistrationDraft = {
+        name,
+        age,
+        village,
+        mobile,
+        role,
+        style,
+        jerseySize,
+        jerseyNum: String(jerseyNum)
+      };
+
+      document.getElementById("pay-summary-name").textContent = name;
+      document.getElementById("pay-summary-meta").textContent = `${role} • BPL 2026 Auction Pool`;
+      document.getElementById("pay-utr-input").value = "";
+      applyPaymentSettingsToUI();
+
+      document.getElementById("payment-modal").classList.remove("hidden");
+    });
+
+    function closePaymentModal() {
+      document.getElementById("payment-modal").classList.add("hidden");
+    }
+
+    function drawSimulatedQrCode(canvasId = "upi-qr-canvas") {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const size = 160;
+      const cells = 25;
+      const cellSize = size / cells;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = "#0a192f";
+
+      let seed = 2026200;
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          seed = (seed * 16807) % 2147483647;
+          if (r >= 9 && r <= 15 && c >= 9 && c <= 15) continue;
+          if ((seed % 100) < 48) {
+            ctx.fillRect(c * cellSize, r * cellSize, cellSize - 0.5, cellSize - 0.5);
+          }
+        }
+      }
+
+      const drawFinder = (x, y) => {
+        ctx.fillStyle = "#0a192f";
+        ctx.fillRect(x, y, 7 * cellSize, 7 * cellSize);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(x + cellSize, y + cellSize, 5 * cellSize, 5 * cellSize);
+        ctx.fillStyle = "#10b981";
+        ctx.fillRect(x + 2 * cellSize, y + 2 * cellSize, 3 * cellSize, 3 * cellSize);
+      };
+      drawFinder(0, 0);
+      drawFinder((cells - 7) * cellSize, 0);
+      drawFinder(0, (cells - 7) * cellSize);
+
+      ctx.fillStyle = "#0a192f";
+      ctx.fillRect(9 * cellSize, 10 * cellSize, 7 * cellSize, 5 * cellSize);
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "bold 11px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("₹200", size / 2, size / 2);
+    }
+
+    async function copyUpiId() {
+      const upiText = document.getElementById("bpl-upi-id").textContent;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(upiText);
+          showToast("Copied UPI ID: " + upiText, "success");
+          return;
+        }
+      } catch (_) {}
+
+      const tempInput = document.createElement("input");
+      tempInput.value = upiText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand("copy");
+      document.body.removeChild(tempInput);
+      showToast("Copied UPI ID: " + upiText, "success");
+    }
+
+    function fillDemoUtr() {
+      const random12 = Math.floor(100000000000 + Math.random() * 900000000000).toString();
+      document.getElementById("pay-utr-input").value = random12;
+    }
+
+    function generateNextAuctionId() {
+      let maxNum = 100;
+      players.forEach(p => {
+        const match = String(p.id).match(/(\d+)$/);
+        if (match) {
+          const num = parseInt(match[1], 10);
+          if (num > maxNum) maxNum = num;
+        }
+      });
+      return `BPL-2026-${maxNum + 1}`;
+    }
+
+    async function completeRegistrationWithPayment(e) {
+      e.preventDefault();
+      if (!pendingRegistrationDraft) return;
+
+      const utr = document.getElementById("pay-utr-input").value.trim();
+      if (!/^\d{12}$/.test(utr)) {
+        showToast("Please enter a valid 12-digit numeric UPI UTR reference.", "error");
+        return;
+      }
+
+      const submitBtn = document.getElementById("confirm-payment-btn");
+      if (submitBtn) submitBtn.disabled = true;
+
+      const newPlayer = {
+        ...pendingRegistrationDraft,
+        id: generateNextAuctionId(),
+        utr: utr,
+        verified: false,
+        createdAt: new Date().toISOString().split("T")[0]
+      };
+
+      players.unshift(newPlayer);
+      savePlayersToLocalCache();
+      await pushChangeToBackend("add", newPlayer);
+
+      if (submitBtn) submitBtn.disabled = false;
+      closePaymentModal();
+      document.getElementById("bpl-registration-form").reset();
+      pendingRegistrationDraft = null;
+
+      refreshAllViews();
+      showToast(`Registered in Auction Pool! Welcome ${newPlayer.name} (${newPlayer.id})`, "success");
+      openPlayerPassModal(newPlayer.id);
+    }
+
+    function openPlayerPassModal(playerId) {
+      const player = players.find(p => p.id === playerId);
+      if (!player) return;
+
+      document.getElementById("pass-reg-id").textContent = player.id;
+      document.getElementById("pass-player-name").textContent = player.name;
+      document.getElementById("pass-player-village").textContent = `${player.village} • Age ${player.age} • +91 ${player.mobile}`;
+      document.getElementById("pass-jersey-num").textContent = `#${player.jerseyNum}`;
+      document.getElementById("pass-jersey-size").textContent = `Size ${player.jerseySize}`;
+      document.getElementById("pass-auction-pool").textContent = "BPL 2026 Auction Pool";
+      document.getElementById("pass-role").textContent = player.role;
+      document.getElementById("pass-style").textContent = player.style;
+      document.getElementById("pass-utr").textContent = player.utr;
+      document.getElementById("pass-verify-text").textContent = player.verified ? "Verified (₹200 Paid)" : "Pending UTR Check";
+      document.getElementById("pass-verify-text").className = player.verified ? "font-semibold text-emerald-400 mt-0.5" : "font-semibold text-amber-300 mt-0.5";
+
+      document.getElementById("pass-modal").classList.remove("hidden");
+    }
+
+    function closePassModal() {
+      document.getElementById("pass-modal").classList.add("hidden");
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text == null ? "" : String(text);
+      return div.innerHTML;
+    }
+
+    function renderPlayersDirectory() {
+      const search = (document.getElementById("filter-search").value || "").toLowerCase();
+      const roleFilter = document.getElementById("filter-role").value;
+      const statusFilter = document.getElementById("filter-status").value;
+
+      const filtered = players.filter(p => {
+        const matchesSearch =
+          p.name.toLowerCase().includes(search) ||
+          p.village.toLowerCase().includes(search) ||
+          p.id.toLowerCase().includes(search);
+        const matchesRole = roleFilter === "ALL" || p.role === roleFilter;
+        const matchesStatus =
+          statusFilter === "ALL" ||
+          (statusFilter === "VERIFIED" && p.verified) ||
+          (statusFilter === "PENDING" && !p.verified);
+        return matchesSearch && matchesRole && matchesStatus;
+      });
+
+      const tbody = document.getElementById("players-table-body");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-500">No registered players match your filter criteria.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3.5 px-4 font-mono text-xs font-bold text-slate-700">${escapeHtml(p.id)}</td>
+          <td class="py-3.5 px-4">
+            <p class="font-bold text-slate-900">${escapeHtml(p.name)}</p>
+            <p class="text-xs text-slate-500">${escapeHtml(p.village)} • Age ${escapeHtml(p.age)}</p>
+          </td>
+          <td class="py-3.5 px-4">
+            <span class="font-semibold text-slate-800 block text-xs">${escapeHtml(p.role)}</span>
+            <span class="text-[11px] text-slate-500">${escapeHtml(p.style)}</span>
+          </td>
+          <td class="py-3.5 px-4">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-100">
+              <i class="fa-solid fa-gavel text-[10px]"></i> Auction Pool
+            </span>
+          </td>
+          <td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-700">
+            #${escapeHtml(p.jerseyNum)} (${escapeHtml(p.jerseySize)})
+          </td>
+          <td class="py-3.5 px-4">
+            ${p.verified
+              ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold"><i class="fa-solid fa-circle-check"></i> Verified (₹200)</span>`
+              : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold"><i class="fa-solid fa-clock"></i> Pending Verification</span>`
+            }
+          </td>
+          <td class="py-3.5 px-4 text-right">
+            <button onclick="openPlayerPassModal('${escapeHtml(p.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-xs font-semibold transition">
+              <i class="fa-solid fa-id-card mr-1"></i> Pass
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById("admin-pin-input").value.trim();
+      if (pin === ADMIN_PIN) {
+        isAdminUnlocked = true;
+        document.getElementById("admin-pin-input").value = "";
+        document.getElementById("admin-login-gate").classList.add("hidden");
+        document.getElementById("admin-dashboard-content").classList.remove("hidden");
+        renderAdminDashboard();
+        showToast("Welcome, BPL Tournament Organizer!", "success");
+      } else {
+        document.getElementById("admin-pin-input").value = "";
+        showToast("Invalid Organizer PIN. Access denied.", "error");
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminUnlocked = false;
+      document.getElementById("admin-pin-input").value = "";
+      document.getElementById("admin-dashboard-content").classList.add("hidden");
+      document.getElementById("admin-login-gate").classList.remove("hidden");
+    }
+
+    function renderAdminDashboard() {
+      applyPaymentSettingsToUI();
+      const totalCount = players.length;
+      const verifiedCount = players.filter(p => p.verified).length;
+      const pendingCount = totalCount - verifiedCount;
+      const totalRevenue = totalCount * ENTRY_FEE;
+
+      document.getElementById("admin-stat-total").textContent = totalCount;
+      document.getElementById("admin-stat-revenue").textContent = `₹${totalRevenue.toLocaleString("en-IN")}`;
+      document.getElementById("admin-stat-verified").textContent = verifiedCount;
+      document.getElementById("admin-stat-pending").textContent = pendingCount;
+
+      const tbody = document.getElementById("admin-table-body");
+      tbody.innerHTML = players.map(p => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4">
+            <span class="font-mono text-[11px] text-slate-500 block">${escapeHtml(p.id)}</span>
+            <span class="font-bold text-slate-900">${escapeHtml(p.name)}</span>
+            <span class="text-xs text-slate-500 block">${escapeHtml(p.village)} • #${escapeHtml(p.jerseyNum)} (${escapeHtml(p.jerseySize)})</span>
+          </td>
+          <td class="py-3 px-4 font-mono text-xs text-slate-700">+91 ${escapeHtml(p.mobile)}</td>
+          <td class="py-3 px-4 font-mono text-xs font-bold text-slate-800">${escapeHtml(p.utr)}</td>
+          <td class="py-3 px-4">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-bold">
+              ${escapeHtml(p.role)}
+            </span>
+            <span class="text-[11px] text-slate-500 block mt-0.5">Auction Pool</span>
+          </td>
+          <td class="py-3 px-4">
+            <button onclick="adminToggleVerify('${escapeHtml(p.id)}')"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${p.verified ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200" : "bg-amber-100 text-amber-800 hover:bg-amber-200"}">
+              ${p.verified ? "✓ Verified (₹200)" : "Approve UTR"}
+            </button>
+          </td>
+          <td class="py-3 px-4 text-right space-x-1">
+            <button onclick="openPlayerPassModal('${escapeHtml(p.id)}')" title="View Pass" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs">
+              <i class="fa-solid fa-id-card"></i>
+            </button>
+            <button onclick="adminDeletePlayer('${escapeHtml(p.id)}')" title="Remove Player" class="p-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function adminToggleVerify(playerId) {
+      const player = players.find(p => p.id === playerId);
+      if (!player) return;
+      player.verified = !player.verified;
+      savePlayersToLocalCache();
+      refreshAllViews();
+      await pushChangeToBackend("toggle_verify", { id: player.id, verified: player.verified });
+      showToast(`Updated payment verification for ${player.name}`, "success");
+    }
+
+    async function adminDeletePlayer(playerId) {
+      players = players.filter(p => p.id !== playerId);
+      savePlayersToLocalCache();
+      refreshAllViews();
+      await pushChangeToBackend("delete", { id: playerId });
+      showToast("Player entry removed from Auction Pool.", "info");
+    }
+
+    function exportPlayersCSV() {
+      const csvText = buildPlayersCsvString(players);
+      const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", "bpl_registrations.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("Downloaded bpl_registrations.csv backup!", "success");
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+
+      const colors = {
+        success: "bg-slate-900 border-emerald-500 text-white",
+        error: "bg-rose-950 border-rose-500 text-white",
+        info: "bg-slate-900 border-amber-400 text-white"
+      };
+      const icons = {
+        success: "fa-circle-check text-emerald-400",
+        error: "fa-circle-exclamation text-rose-400",
+        info: "fa-circle-info text-amber-400"
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border-l-4 shadow-xl text-xs sm:text-sm font-medium transition-all transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base"></i><span>${escapeHtml(message)}</span>`;
+
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove("translate-y-2", "opacity-0");
+      });
+
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+  </script>
+</body>
+</html>
